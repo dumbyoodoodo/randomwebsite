@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UT Austin Biology Labs — Undergraduate Research</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #bf5700;
+      --orange-light: #f5e6d8;
+      --dark: #1a1a1a;
+      --bg: #f7f7f7;
+      --card: #ffffff;
+      --border: #e2e2e2;
+      --text: #222;
+      --muted: #666;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--orange);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .logo {
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 1rem 0;
+      text-decoration: none;
+    }
+    .logo span { font-weight: 400; opacity: 0.8; }
+    nav ul { list-style: none; display: flex; gap: 1.5rem; }
+    nav ul a {
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    nav ul a:hover { color: #fff; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(140deg, #bf5700 0%, #7a3500 100%);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 2rem;
+      font-size: 1.05rem;
+      opacity: 0.88;
+    }
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: center;
+    }
+    .chip {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    /* ALERT BANNER */
+    .banner {
+      background: #fff8e1;
+      border-bottom: 1px solid #f0d080;
+      padding: 0.75rem 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #5a4000;
+    }
+    .banner a { color: var(--orange); font-weight: 600; }
+
+    /* SECTIONS */
+    section { padding: 3.5rem 2rem; }
+    section:nth-child(odd) { background: #efefef; }
+    section:nth-child(even) { background: var(--bg); }
+    .inner { max-width: 1100px; margin: 0 auto; }
+    h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 2.25rem; }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    /* LAB CARDS */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.18s, box-shadow 0.18s;
+      display: flex;
+      flex-direction: column;
+    }
+    .lab-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.09);
+    }
+    .card-top {
+      padding: 1.25rem 1.25rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .card-top h3 { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .status-badge.open   { background: #d4f5d4; color: #1a6e1a; }
+    .status-badge.likely { background: #fff0cc; color: #7a5500; }
+    .status-badge.inquire { background: #e8e8ff; color: #3333aa; }
+
+    .card-pi {
+      padding: 0.4rem 1.25rem 0;
+      font-size: 0.82rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
+    .card-dept {
+      padding: 0.15rem 1.25rem 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .card-body {
+      padding: 0.75rem 1.25rem 1rem;
+      flex: 1;
+    }
+    .card-body p { font-size: 0.875rem; color: #444; margin-bottom: 0.75rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag {
+      background: #f0f0f0;
+      border-radius: 6px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.75rem;
+      color: #555;
+    }
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .card-footer a {
+      color: var(--orange);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .card-footer a:hover { text-decoration: underline; }
+
+    /* PROGRAMS SECTION */
+    .prog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .prog-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--orange);
+    }
+    .prog-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .prog-card p  { font-size: 0.875rem; color: #555; margin-bottom: 1rem; }
+    .prog-card a  {
+      color: var(--orange);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .prog-card a:hover { text-decoration: underline; }
+
+    /* TIPS */
+    .tips-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .tip {
+      background: var(--card);
+      border-left: 4px solid var(--orange);
+      border-radius: 0 10px 10px 0;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .tip h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .tip p  { font-size: 0.83rem; color: var(--muted); }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.82rem;
+    }
+    footer strong { color: var(--orange); }
+    footer a { color: rgba(255,255,255,0.7); }
+
+    /* HIDDEN */
+    .lab-card[data-hidden="true"] { display: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">UT Austin <span>Biology Research</span></a>
+  <ul>
+    <li><a href="#labs">Labs</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#tips">Tips</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>Biology Research Labs Hiring Undergrads</h1>
+  <p>Find faculty labs at UT Austin accepting undergraduate researchers — from molecular biology to ecology.</p>
+  <div class="hero-chips">
+    <span class="chip">Molecular Biosciences</span>
+    <span class="chip">Integrative Biology</span>
+    <span class="chip">Neuroscience</span>
+    <span class="chip">Ecology &amp; Evolution</span>
+    <span class="chip">Microbiology</span>
+    <span class="chip">Computational Biology</span>
+  </div>
+</div>
+
+<div class="banner">
+  Availability changes each semester. Always verify directly with the lab and check
+  <a href="https://eureka.utexas.edu" target="_blank">UT Eureka</a> for the most current openings.
+</div>
+
+<!-- LABS -->
+<section id="labs">
+  <div class="inner">
+    <h2>Faculty Labs with Undergraduate Opportunities</h2>
+    <p class="sub">Filtered from labs across CNS departments that have indicated openings for undergrads.</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterLabs('all', this)">All</button>
+      <button class="filter-btn" onclick="filterLabs('molecular', this)">Molecular Bio</button>
+      <button class="filter-btn" onclick="filterLabs('ecology', this)">Ecology &amp; Evolution</button>
+      <button class="filter-btn" onclick="filterLabs('computational', this)">Computational</button>
+      <button class="filter-btn" onclick="filterLabs('microbiology', this)">Microbiology</button>
+      <button class="filter-btn" onclick="filterLabs('neuroscience', this)">Neuroscience</button>
+      <button class="filter-btn" onclick="filterLabs('plant', this)">Plant Biology</button>
+    </div>
+
+    <div class="lab-grid" id="lab-grid">
+
+      <div class="lab-card" data-tags="ecology evolution computational">
+        <div class="card-top">
+          <h3>Havird Lab — Cytonuclear Evolution</h3>
+          <span class="status-badge open">Open</span>
+        </div>
+        <div class="card-pi">Dr. Justin Havird</div>
+        <div class="card-dept">Dept. of Integrative Biology</div>
+        <div class="card-body">
+          <p>Studies how interactions between nuclear and mitochondrial/chloroplast genomes drive evolution, speciation, and disease. Undergrads can work in wet lab or bioinformatics — both tracks available.</p>
+          <div class="tags">
+            <span class="tag">Evolutionary Biology</span>
+            <span class="tag">Mitochondria</span>
+            <span class="tag">Bioinformatics</span>
+            <span class="tag">Wet Lab</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Email CV + interest statement</span>
+          <a href="https://sites.utexas.edu/havird/join-the-lab/" target="_blank">Join the Lab &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="computational ecology evolution">
+        <div class="card-top">
+          <h3>Wilke Lab — Computational Evolution</h3>
+          <span class="status-badge likely">Contact PI</span>
+        </div>
+        <div class="card-pi">Dr. Claus Wilke</div>
+        <div class="card-dept">Dept. of Integrative Biology / ICMB</div>
+        <div class="card-body">
+          <p>Combines evolutionary biology, biophysics, and data science to study how proteins and viruses evolve. Strong fit for students with coding skills (Python/R) or interest in computational methods.</p>
+          <div class="tags">
+            <span class="tag">Computational Biology</span>
+            <span class="tag">Protein Evolution</span>
+            <span class="tag">Virology</span>
+            <span class="tag">Python / R</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Strong coding background preferred</span>
+          <a href="https://wilkelab.org/positions/" target="_blank">Lab Website &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="molecular plant">
+        <div class="card-top">
+          <h3>Chen Lab — Plant Epigenomics</h3>
+          <span class="status-badge open">Open</span>
+        </div>
+        <div class="card-pi">Dr. Z. Jeffrey Chen</div>
+        <div class="card-dept">Dept. of Molecular Biosciences</div>
+        <div class="card-body">
+          <p>Investigates gene expression, epigenetics, and hybrid vigor in plants (polyploidy, cotton, Arabidopsis). Looking for motivated students interested in plant molecular biology or genomics.</p>
+          <div class="tags">
+            <span class="tag">Plant Biology</span>
+            <span class="tag">Epigenetics</span>
+            <span class="tag">Genomics</span>
+            <span class="tag">Arabidopsis</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Email CV + research interests</span>
+          <a href="https://polyploidy.biosci.utexas.edu" target="_blank">Lab Website &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="microbiology molecular">
+        <div class="card-top">
+          <h3>Miller Lab — Molecular Microbiology</h3>
+          <span class="status-badge open">Open</span>
+        </div>
+        <div class="card-pi">Dr. Kyle Miller</div>
+        <div class="card-dept">Dept. of Molecular Biosciences / MGM</div>
+        <div class="card-body">
+          <p>Studies DNA repair, genome stability, and chromatin biology. Seeks motivated students for rotations and thesis work in microbiology, biochemistry, or cell &amp; molecular biology.</p>
+          <div class="tags">
+            <span class="tag">DNA Repair</span>
+            <span class="tag">Chromatin</span>
+            <span class="tag">Microbiology</span>
+            <span class="tag">Biochemistry</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Email CV to Dr. Miller</span>
+          <a href="http://www.sbs.utexas.edu/millerlab/information.html" target="_blank">Lab Website &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="computational molecular">
+        <div class="card-top">
+          <h3>Yi Lab — Cancer Bioinformatics</h3>
+          <span class="status-badge likely">Contact PI</span>
+        </div>
+        <div class="card-pi">Dr. Stephen Yi</div>
+        <div class="card-dept">Dept. of Oncology / Dell Med</div>
+        <div class="card-body">
+          <p>Applies machine learning and multi-omics analysis to understand cancer biology. Especially interested in students with bioinformatics, computational biology, or molecular genetics backgrounds.</p>
+          <div class="tags">
+            <span class="tag">Cancer Biology</span>
+            <span class="tag">Bioinformatics</span>
+            <span class="tag">Machine Learning</span>
+            <span class="tag">Multi-omics</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Send cover letter + CV</span>
+          <a href="http://sites.utexas.edu/yilab/positions-and-fellowships/" target="_blank">Lab Website &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="ecology microbiology">
+        <div class="card-top">
+          <h3>Moran Lab — Insect Symbiosis</h3>
+          <span class="status-badge open">Open</span>
+        </div>
+        <div class="card-pi">Dr. Nancy Moran</div>
+        <div class="card-dept">Dept. of Integrative Biology</div>
+        <div class="card-body">
+          <p>World-renowned lab studying bacterial symbionts of insects (aphids, bees, etc.) and how these relationships evolve. Seeking reliable undergraduate research assistants for experimental work.</p>
+          <div class="tags">
+            <span class="tag">Symbiosis</span>
+            <span class="tag">Microbiology</span>
+            <span class="tag">Insect Biology</span>
+            <span class="tag">Evolution</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Apply via UT Eureka</span>
+          <a href="https://eureka.utexas.edu" target="_blank">Find on Eureka &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="ecology evolution neuroscience">
+        <div class="card-top">
+          <h3>Primate Molecular Ecology Lab</h3>
+          <span class="status-badge open">Open</span>
+        </div>
+        <div class="card-pi">Integrative Biology Faculty</div>
+        <div class="card-dept">Dept. of Integrative Biology</div>
+        <div class="card-body">
+          <p>Studies primate evolutionary biology and behavioral ecology using molecular tools. Undergrads work with graduate students and postdocs on lab work and data management — great intro to research.</p>
+          <div class="tags">
+            <span class="tag">Primatology</span>
+            <span class="tag">Behavioral Ecology</span>
+            <span class="tag">Molecular Ecology</span>
+            <span class="tag">Data Management</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Apply via UT Eureka</span>
+          <a href="https://eureka.utexas.edu/project/primate-evolutionary-biology-and-behavioral-ecology-laboratoryprimate-molecular-ecology" target="_blank">View Posting &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="molecular neuroscience">
+        <div class="card-top">
+          <h3>Bhaskara Lab — Epigenetics &amp; Cancer</h3>
+          <span class="status-badge inquire">Inquire</span>
+        </div>
+        <div class="card-pi">Dr. Srividya Bhaskara</div>
+        <div class="card-dept">Dept. of Molecular Biosciences</div>
+        <div class="card-body">
+          <p>Investigates how histone modifications and chromatin remodeling regulate cell cycle progression and cancer development. Good fit for students interested in cell/molecular bio or biochemistry.</p>
+          <div class="tags">
+            <span class="tag">Epigenetics</span>
+            <span class="tag">Cell Cycle</span>
+            <span class="tag">Cancer</span>
+            <span class="tag">Chromatin</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Email cold with CV</span>
+          <a href="https://molecularbiosci.utexas.edu/directory/faculty" target="_blank">Dept. Directory &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lab-card" data-tags="plant molecular">
+        <div class="card-top">
+          <h3>Bhatt Lab — Synthetic Biology</h3>
+          <span class="status-badge inquire">Inquire</span>
+        </div>
+        <div class="card-pi">CNS Synthetic Biology Faculty</div>
+        <div class="card-dept">Dept. of Molecular Biosciences</div>
+        <div class="card-body">
+          <p>UT iGEM team and synthetic biology research stream within FRI. Students design and build biological systems using genetic engineering. Open to freshmen through the FRI program.</p>
+          <div class="tags">
+            <span class="tag">Synthetic Biology</span>
+            <span class="tag">Genetic Engineering</span>
+            <span class="tag">iGEM</span>
+            <span class="tag">FRI Stream</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span>Apply via FRI for freshmen</span>
+          <a href="https://fri.cns.utexas.edu/research-streams" target="_blank">FRI Streams &rarr;</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="inner">
+    <h2>Formal Undergraduate Research Programs</h2>
+    <p class="sub">Structured pathways to get into a lab — especially useful if you're new to research.</p>
+    <div class="prog-grid">
+
+      <div class="prog-card">
+        <h3>Freshman Research Initiative (FRI)</h3>
+        <p>UT's flagship program — the largest of its kind in the US. Over 30 research streams across biology, chemistry, and engineering. First-year students do real research from day one, for course credit.</p>
+        <a href="https://fri.cns.utexas.edu" target="_blank">fri.cns.utexas.edu &rarr;</a>
+      </div>
+
+      <div class="prog-card">
+        <h3>UT Eureka</h3>
+        <p>UT Austin's official platform connecting undergrads with faculty research openings. Filter by department, topic, or paid vs. volunteer. Updated each semester — check it regularly.</p>
+        <a href="https://eureka.utexas.edu" target="_blank">eureka.utexas.edu &rarr;</a>
+      </div>
+
+      <div class="prog-card">
+        <h3>CREATE Summer Internship</h3>
+        <p>Paid 9-week summer research program across CNS departments including Molecular Biosciences. Work 20+ hrs/week in a faculty lab. Competitive — apply early (deadline ~April).</p>
+        <a href="https://www.createatx.org/internship" target="_blank">createatx.org &rarr;</a>
+      </div>
+
+      <div class="prog-card">
+        <h3>CNS Experiential Learning Office</h3>
+        <p>Advising and resources for getting into research. Book a consultation with an Experiential Learning Ambassador who can help match you with labs based on your interests and major.</p>
+        <a href="https://exl.cns.utexas.edu/do-research" target="_blank">exl.cns.utexas.edu &rarr;</a>
+      </div>
+
+      <div class="prog-card">
+        <h3>Stengl-Wyer Scholars (Upper Level)</h3>
+        <p>Prestigious endowment-funded research program for advanced students in biodiversity and organismal biology. Competitive application — best for juniors/seniors with prior research experience.</p>
+        <a href="https://cns.utexas.edu/research/research-initiatives/stengl-wyer-scholars" target="_blank">Learn More &rarr;</a>
+      </div>
+
+      <div class="prog-card">
+        <h3>ILS Graduate Programs (For Seniors)</h3>
+        <p>If you're a senior considering research careers, UT's Interdisciplinary Life Sciences programs let undergrads begin networking with faculty across Molecular Bio, Microbiology, and CMB.</p>
+        <a href="https://ils.utexas.edu" target="_blank">ils.utexas.edu &rarr;</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips">
+  <div class="inner">
+    <h2>How to Land a Lab Position</h2>
+    <p class="sub">Practical advice from students who've done it.</p>
+    <div class="tips-list">
+
+      <div class="tip">
+        <h4>Cold Email Early and Often</h4>
+        <p>Most openings aren't posted anywhere. Email faculty directly in September for spring slots and January for summer. Keep it short: who you are, what interests you about their work, and your availability.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Lead With Their Research, Not Yours</h4>
+        <p>Read one of their recent papers before emailing. Mention a specific result or method that excited you. Generic emails get ignored — specificity signals genuine interest.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Check Eureka Weekly</h4>
+        <p>New postings appear throughout the semester. Set a recurring reminder to check eureka.utexas.edu every week — openings fill fast once posted.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Start With FRI if You're a Freshman</h4>
+        <p>The Freshman Research Initiative is literally designed for you and gives you structured mentorship and course credit. Apply for Fall before March 20.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Volunteer First</h4>
+        <p>Many labs take volunteers before committing to paid or for-credit positions. Offering to help for free for a few weeks is often the foot in the door. Once you prove yourself, paid positions open up.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Ask Your TA or Instructor</h4>
+        <p>Graduate student TAs often know which labs are quietly looking for help. Course instructors can also make warm introductions to faculty that cold emails can't replicate.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Mention Your Schedule Honestly</h4>
+        <p>Labs need reliability above all else. Don't oversell your availability — if you can only do 10 hrs/week, say so. A PI would rather have a consistent 10 hrs than a flaky 20.</p>
+      </div>
+
+      <div class="tip">
+        <h4>Register for Independent Study Credit</h4>
+        <p>Once you're in a lab, register for BIO 379 or department-specific independent study (e.g. MBS 379H). You get academic credit, it looks great on applications, and it formalizes the commitment.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data sourced from lab websites, UT Eureka, and CNS program pages. Availability changes each semester — always verify directly.</p>
+  <p style="margin-top:0.5rem;">Built for UT Austin undergrads. <strong>Hook 'em!</strong></p>
+</footer>
+
+<script>
+  function filterLabs(category, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.lab-card').forEach(card => {
+      if (category === 'all') {
+        card.dataset.hidden = 'false';
+      } else {
+        const tags = card.dataset.tags || '';
+        card.dataset.hidden = tags.includes(category) ? 'false' : 'true';
+      }
+    });
+  }
+</script>
+</body>
+</html>
